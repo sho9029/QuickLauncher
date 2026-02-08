@@ -1,0 +1,20 @@
+# Build and Temp
+bin/
+obj/
+publish/
+
+# IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Certificates and Secrets
+*.pfx
+*.snk
+*.pfx.install.log
+
+# Logs
+logs/
+*.log

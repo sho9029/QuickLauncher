@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="QuickLauncher.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:QuickLauncher"
+    xmlns:models="using:QuickLauncher.Models">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" AllowDrop="True" DragOver="Grid_DragOver" Drop="Grid_Drop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ヘッダー -->
+        <TextBlock 
+            Text="Settings" 
+            Style="{StaticResource TitleTextBlockStyle}" 
+            Margin="24,24,24,12"/>
+
+        <!-- コンテンツエリア -->
+        <ScrollViewer Grid.Row="1" Padding="24,0,24,0">
+            <StackPanel Spacing="24">
+                
+                <!-- 一般設定セクション -->
+                <StackPanel Spacing="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16" CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <TextBlock Text="General" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                    
+                    <Grid ColumnSpacing="12" RowSpacing="12" HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Run at Startup" VerticalAlignment="Center" Grid.Row="0" Grid.Column="0"/>
+                        <ToggleSwitch x:Name="StartupSwitch" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right" OnContent="On" OffContent="Off" IsOn="{x:Bind IsStartupEnabled, Mode=TwoWay}" Margin="0" MinWidth="0"/>
+                        
+                        <TextBlock Text="Global Hotkey" VerticalAlignment="Center" Grid.Row="1" Grid.Column="0"/>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <ComboBox x:Name="ModifierCombo" SelectedValuePath="Tag" MinWidth="80" VerticalAlignment="Center">
+                                <ComboBoxItem Content="Alt" Tag="1"/>
+                                <ComboBoxItem Content="Ctrl" Tag="2"/>
+                                <ComboBoxItem Content="Shift" Tag="4"/>
+                                <ComboBoxItem Content="Win" Tag="8"/>
+                            </ComboBox>
+                            <TextBlock Text="+" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBox x:Name="HotkeyTextBox" MinWidth="80" PlaceholderText="Key" IsReadOnly="True" PreviewKeyDown="HotkeyTextBox_PreviewKeyDown" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- アプリ追加セクション -->
+                <StackPanel Spacing="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16" CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <TextBlock Text="Add New App" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                    
+                    <TextBox x:Name="NameInput" Header="Display Name" PlaceholderText="Example: Notepad"/>
+                    
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="PathInput" Grid.Column="0" Header="Executable Path" PlaceholderText="C:\Windows\System32\notepad.exe"/>
+                        <Button Grid.Column="1" Content="..." VerticalAlignment="Bottom" Click="BrowseButton_Click"/>
+                    </Grid>
+
+                    <TextBox x:Name="ArgsInput" Header="Arguments (Optional)" PlaceholderText="file.txt"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button x:Name="ClearSelectionButton" Content="Cancel Edit" Click="ClearSelectionButton_Click" Visibility="Collapsed"/>
+                        <Button x:Name="ActionAppButton" Content="Add to List" Style="{StaticResource AccentButtonStyle}" Click="AddAppButton_Click"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 登録済みアプリリスト -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Registered Apps" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                    <ListView x:Name="RegisteredAppsList" SelectionMode="Single" CanReorderItems="True" AllowDrop="True" SelectionChanged="RegisteredAppsList_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:AppEntry">
+                                <Grid ColumnSpacing="12" Padding="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <!-- アイコン -->
+                                    <Image Source="{x:Bind IconImage}" Width="32" Height="32"/>
+                                    
+                                    <!-- 詳細 -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Name}" FontWeight="Bold"/>
+                                        <TextBlock Text="{x:Bind ExecutablePath}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <!-- 削除ボタン -->
+                                    <Button Grid.Column="2" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" Click="RemoveAppButton_Click" Tag="{x:Bind Id}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- フッター -->
+        <Grid Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="24,16" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="Cancel" Click="CancelButton_Click"/>
+                <Button Content="Save &amp; Close" Style="{StaticResource AccentButtonStyle}" Click="SaveButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
