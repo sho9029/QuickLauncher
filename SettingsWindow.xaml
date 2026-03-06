@@ -71,6 +71,45 @@
 
                     <TextBox x:Name="ArgsInput" Header="Arguments (Optional)" PlaceholderText="file.txt"/>
 
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- 管理者実行 -->
+                        <CheckBox x:Name="AdminCheckBox" Content="Run as Administrator" Grid.Row="0" Grid.ColumnSpan="2"/>
+
+                        <!-- 作業フォルダ -->
+                        <TextBox x:Name="WorkDirInput" Grid.Row="1" Grid.Column="0" Header="Working Directory" PlaceholderText="C:\Example"/>
+                        <Button Grid.Row="1" Grid.Column="1" Content="..." VerticalAlignment="Bottom" Click="WorkDirBrowseButton_Click"/>
+
+                        <!-- カスタムアイコン -->
+                        <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
+                                <TextBlock Text="Icon Preview" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,0,0,8"/>
+                                <Border BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4" Padding="4" Width="42" Height="42">
+                                    <Image x:Name="IconPreviewImage" Width="32" Height="32"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBox x:Name="IconPathInput" Grid.Column="1" Header="Custom Icon Path" PlaceholderText="C:\Icons\app.png" VerticalAlignment="Bottom"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                                <Button Content="..." Click="IconBrowseButton_Click"/>
+                                <Button Content="Reset" Click="IconResetButton_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                         <Button x:Name="ClearSelectionButton" Content="Cancel Edit" Click="ClearSelectionButton_Click" Visibility="Collapsed"/>
                         <Button x:Name="ActionAppButton" Content="Add to List" Style="{StaticResource AccentButtonStyle}" Click="AddAppButton_Click"/>

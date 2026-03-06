@@ -1,3 +1,4 @@
+#nullable enable
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -214,7 +215,8 @@ public sealed partial class SettingsWindow : Window, INotifyPropertyChanged
                     foreach (var app in apps)
                     {
                         // リスト表示用アイコン取得
-                        app.IconImage = await IconExtractor.GetIconAsync(app.IconPath);
+                        var iconToLoad = !string.IsNullOrEmpty(app.CustomIconPath) ? app.CustomIconPath : app.IconPath;
+                        app.IconImage = await IconExtractor.GetIconAsync(iconToLoad);
                         if (app.IconImage == null)
                         {
                             app.IconImage = await IconExtractor.GetIconAsync(app.ExecutablePath);
@@ -229,6 +231,47 @@ public sealed partial class SettingsWindow : Window, INotifyPropertyChanged
                 Debug.WriteLine($"Failed to load apps: {ex.Message}");
             }
         }
+    }
+
+    private async void WorkDirBrowseButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FolderPicker();
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+
+        picker.SuggestedStartLocation = PickerLocationId.ComputerFolder;
+
+        var folder = await picker.PickSingleFolderAsync();
+        if (folder != null)
+        {
+            WorkDirInput.Text = folder.Path;
+        }
+    }
+
+    private async void IconBrowseButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker();
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+
+        picker.FileTypeFilter.Add(".exe");
+        picker.FileTypeFilter.Add(".ico");
+        picker.FileTypeFilter.Add(".png");
+        picker.FileTypeFilter.Add(".jpg");
+        picker.SuggestedStartLocation = PickerLocationId.ComputerFolder;
+
+        var file = await picker.PickSingleFileAsync();
+        if (file != null)
+        {
+            IconPathInput.Text = file.Path;
+            IconPreviewImage.Source = await IconExtractor.GetIconAsync(file.Path);
+        }
+    }
+
+    private void IconResetButton_Click(object sender, RoutedEventArgs e)
+    {
+        IconPathInput.Text = "";
+        IconPreviewImage.Source = null;
     }
 
     private async void BrowseButton_Click(object sender, RoutedEventArgs e)
@@ -268,8 +311,12 @@ public sealed partial class SettingsWindow : Window, INotifyPropertyChanged
             selectedApp.ExecutablePath = PathInput.Text;
             selectedApp.Arguments = ArgsInput.Text ?? "";
             selectedApp.IconPath = PathInput.Text;
+            selectedApp.IsRunAsAdmin = AdminCheckBox.IsChecked ?? false;
+            selectedApp.WorkingDirectory = WorkDirInput.Text;
+            selectedApp.CustomIconPath = IconPathInput.Text;
 
-            selectedApp.IconImage = await IconExtractor.GetIconAsync(selectedApp.ExecutablePath);
+            var iconToLoad = !string.IsNullOrEmpty(selectedApp.CustomIconPath) ? selectedApp.CustomIconPath : selectedApp.ExecutablePath;
+            selectedApp.IconImage = await IconExtractor.GetIconAsync(iconToLoad);
 
             var index = RegisteredApps.IndexOf(selectedApp);
             if (index >= 0)
@@ -288,10 +335,14 @@ public sealed partial class SettingsWindow : Window, INotifyPropertyChanged
                 Name = NameInput.Text,
                 ExecutablePath = PathInput.Text,
                 Arguments = ArgsInput.Text ?? "",
-                IconPath = PathInput.Text
+                IconPath = PathInput.Text,
+                IsRunAsAdmin = AdminCheckBox.IsChecked ?? false,
+                WorkingDirectory = WorkDirInput.Text,
+                CustomIconPath = IconPathInput.Text
             };
 
-            app.IconImage = await IconExtractor.GetIconAsync(app.ExecutablePath);
+            var iconToLoad = !string.IsNullOrEmpty(app.CustomIconPath) ? app.CustomIconPath : app.ExecutablePath;
+            app.IconImage = await IconExtractor.GetIconAsync(iconToLoad);
             RegisteredApps.Add(app);
         }
 
@@ -305,6 +356,10 @@ public sealed partial class SettingsWindow : Window, INotifyPropertyChanged
             NameInput.Text = app.Name;
             PathInput.Text = app.ExecutablePath;
             ArgsInput.Text = app.Arguments;
+            AdminCheckBox.IsChecked = app.IsRunAsAdmin;
+            WorkDirInput.Text = app.WorkingDirectory ?? "";
+            IconPathInput.Text = app.CustomIconPath ?? "";
+            IconPreviewImage.Source = app.IconImage;
 
             ActionAppButton.Content = "Update App";
             ClearSelectionButton.Visibility = Visibility.Visible;
@@ -326,6 +381,10 @@ public sealed partial class SettingsWindow : Window, INotifyPropertyChanged
         NameInput.Text = "";
         PathInput.Text = "";
         ArgsInput.Text = "";
+        AdminCheckBox.IsChecked = false;
+        WorkDirInput.Text = "";
+        IconPathInput.Text = "";
+        IconPreviewImage.Source = null;
 
         ActionAppButton.Content = "Add to List";
         ClearSelectionButton.Visibility = Visibility.Collapsed;
