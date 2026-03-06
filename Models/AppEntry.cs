@@ -1,3 +1,4 @@
+#nullable enable
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -22,6 +23,15 @@ public class AppEntry
 
     /// <summary>起動時の引数 (オプション)</summary>
     public string? Arguments { get; set; }
+
+    /// <summary>管理者として実行するかどうか</summary>
+    public bool IsRunAsAdmin { get; set; }
+
+    /// <summary>作業ディレクトリ</summary>
+    public string? WorkingDirectory { get; set; }
+
+    /// <summary>カスタムアイコンのパス</summary>
+    public string? CustomIconPath { get; set; }
 
     /// <summary>読み込まれたアイコン画像 (JSON非シリアライズ)</summary>
     [JsonIgnore]
