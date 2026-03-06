@@ -29,7 +29,7 @@ public sealed partial class MainWindow : Window
     private readonly TrayIconService _trayIconService;
     private AppWindow? _appWindow;
     private nint _hwnd;
-    private bool _isVisible = true;
+    private bool _isVisible = false;
 
     // ウィンドウプロシージャのサブクラス化用
     private delegate nint WndProcDelegate(nint hWnd, uint msg, nuint wParam, nint lParam);
