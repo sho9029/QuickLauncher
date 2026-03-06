@@ -150,9 +150,11 @@ public sealed partial class MainWindow : Window
         foreach (var app in apps)
         {
             // アイコンを非同期で読み込み
-            app.IconImage = await IconExtractor.GetIconAsync(app.IconPath);
+            // カスタムアイコンが設定されている場合はそれを優先
+            var iconToLoad = !string.IsNullOrEmpty(app.CustomIconPath) ? app.CustomIconPath : app.IconPath;
+            app.IconImage = await IconExtractor.GetIconAsync(iconToLoad);
 
-            // IconPathがexeパスの場合、ExecutablePathから取得を試みる
+            // 読み込めなかった場合、ExecutablePathから取得を試みる
             if (app.IconImage == null)
             {
                 app.IconImage = await IconExtractor.GetIconAsync(app.ExecutablePath);
@@ -301,12 +303,20 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            Process.Start(new ProcessStartInfo
+            var startInfo = new ProcessStartInfo
             {
                 FileName = app.ExecutablePath,
                 Arguments = app.Arguments,
-                UseShellExecute = true
-            });
+                UseShellExecute = true,
+                WorkingDirectory = app.WorkingDirectory
+            };
+
+            if (app.IsRunAsAdmin)
+            {
+                startInfo.Verb = "runas";
+            }
+
+            Process.Start(startInfo);
             HideWindow();
         }
         catch (Exception ex)
