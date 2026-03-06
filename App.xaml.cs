@@ -1,4 +1,3 @@
-#nullable enable
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using QuickLauncher.Services;
